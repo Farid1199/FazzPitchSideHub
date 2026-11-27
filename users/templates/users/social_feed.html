@@ -1,289 +1,293 @@
-{% extends 'base.html' %}
+{% extends 'users/base.html' %}
 {% load youtube_filters %}
 
-{% block title %}Social Feed - FazzPitchSideHub{% endblock %}
+{% block title %}Community Feed — Fazz PitchSide Hub{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-gray-100 pt-6 pb-20 font-sans">
-    <div class="max-w-2xl mx-auto px-0 sm:px-4">
-        
-        <!-- Fazz-Style Top Header (Twitter/FB blend) -->
-        <div class="flex items-center justify-between mb-4 bg-white sm:rounded-xl px-4 py-3 shadow-sm border border-gray-200">
-            <h1 class="text-xl font-extrabold text-[#1E5631] tracking-tight flex items-center">
-                <i class="fas fa-futbol mr-2 text-green-600"></i> Fazz Community
-            </h1>
-            <a href="{% url 'create_post' %}" class="bg-[#1E5631] hover:bg-[#154224] text-white px-4 py-1.5 rounded-full font-bold text-sm shadow-sm transition-colors flex items-center">
-                <i class="fas fa-feather-alt mr-2"></i> Post
-            </a>
-        </div>
+<div class="fazz-container py-4">
 
-        <!-- Feed Toggle Tabs (Twitter style) -->
-        <div class="flex bg-white sm:rounded-t-xl border-b border-gray-200 sticky top-16 z-10 shadow-sm px-2">
-            <a href="?scope=all{% if selected_type %}&type={{ selected_type }}{% endif %}" class="flex-1 text-center py-3.5 text-sm font-bold transition-colors cursor-pointer relative {% if selected_scope == 'all' %}text-[#1E5631]{% else %}text-gray-500 hover:text-gray-800 hover:bg-gray-50{% endif %}">
-                For You
-                {% if selected_scope == 'all' %}
-                <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-16 h-1 bg-[#1E5631] rounded-t-lg"></div>
-                {% endif %}
-            </a>
-            <a href="?scope=following{% if selected_type %}&type={{ selected_type }}{% endif %}" class="flex-1 text-center py-3.5 text-sm font-bold transition-colors cursor-pointer relative {% if selected_scope == 'following' %}text-[#1E5631]{% else %}text-gray-500 hover:text-gray-800 hover:bg-gray-50{% endif %}">
-                Following
-                {% if selected_scope == 'following' %}
-                <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-16 h-1 bg-[#1E5631] rounded-t-lg"></div>
-                {% endif %}
-            </a>
-        </div>
+  <!-- ============================================================
+       Feed header
+       ============================================================ -->
+  <div class="fazz-card mb-4 flex items-center justify-between">
+    <h1 class="fazz-section-title flex items-center gap-2">
+      <i class="fas fa-futbol text-[#0D4F2F]"></i>
+      Community
+    </h1>
+    <a href="{% url 'create_post' %}" class="fazz-btn-primary">
+      <i class="fas fa-feather-alt"></i>
+      Post
+    </a>
+  </div>
 
-        <!-- Main Feed -->
-        <div class="space-y-4 sm:space-y-6 mt-4">
-            {% if posts %}
-                {% for post in posts %}
-                    {% include 'users/partials/fazz_post_card.html' with post=post %}
-                {% endfor %}
+  <!-- ============================================================
+       Scope tab switcher — underline style
+       ============================================================ -->
+  <div class="fazz-feed-tabs mb-4 rounded-xl overflow-hidden">
+    <a href="?scope=all{% if selected_type %}&type={{ selected_type }}{% endif %}"
+       class="fazz-feed-tab {% if selected_scope == 'all' %}fazz-feed-tab--active{% endif %}">
+      For You
+    </a>
+    <a href="?scope=following{% if selected_type %}&type={{ selected_type }}{% endif %}"
+       class="fazz-feed-tab {% if selected_scope == 'following' %}fazz-feed-tab--active{% endif %}">
+      Following
+    </a>
+  </div>
 
-                <!-- Pagination -->
-                {% if posts.has_other_pages %}
-                    <div class="py-6 flex justify-center">
-                        <nav class="flex space-x-2">
-                            {% if posts.has_previous %}
-                                <a href="?page={{ posts.previous_page_number }}{% if selected_scope %}&scope={{ selected_scope }}{% endif %}" class="px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm font-semibold text-sm text-[#1E5631] hover:bg-green-50 transition-colors"><i class="fas fa-chevron-left mr-1"></i> Prev</a>
-                            {% endif %}
-                            {% if posts.has_next %}
-                                <a href="?page={{ posts.next_page_number }}{% if selected_scope %}&scope={{ selected_scope }}{% endif %}" class="px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm font-semibold text-sm text-[#1E5631] hover:bg-green-50 transition-colors">Next <i class="fas fa-chevron-right ml-1"></i></a>
-                            {% endif %}
-                        </nav>
-                    </div>
-                {% endif %}
-
-            {% else %}
-                <div class="flex flex-col items-center justify-center py-20 bg-white sm:rounded-xl border border-gray-200 shadow-sm mt-4">
-                    <div class="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mb-4 text-[#1E5631]">
-                        <i class="fas fa-compass text-3xl"></i>
-                    </div>
-                    {% if selected_scope == 'following' %}
-                        <h2 class="text-xl font-bold mb-2 text-gray-900">Your feed is empty</h2>
-                        <p class="text-gray-500 mb-6 text-center max-w-sm">Follow players, managers, and scouts to see their updates right here.</p>
-                        <a href="{% url 'search_players' %}" class="bg-[#1E5631] hover:bg-[#154224] text-white px-6 py-2 rounded-full font-bold shadow-sm transition-colors">Find People</a>
-                    {% else %}
-                        <h2 class="text-xl font-bold mb-2 text-gray-900">No Posts Yet</h2>
-                        <p class="text-gray-500 mb-6 text-center max-w-sm">The community is waiting to hear from you. Be the first to share an update!</p>
-                        <a href="{% url 'create_post' %}" class="bg-[#1E5631] hover:bg-[#154224] text-white px-6 py-2 rounded-full font-bold shadow-sm transition-colors">Share your first post</a>
-                    {% endif %}
-                </div>
-            {% endif %}
-        </div>
+  <!-- ============================================================
+       Posts
+       ============================================================ -->
+  {% if posts %}
+    <div class="space-y-4">
+      {% for post in posts %}
+        {% include 'users/partials/fazz_post_card.html' with post=post %}
+      {% endfor %}
     </div>
+
+    <!-- Load more link -->
+    {% if posts.has_next %}
+      <div class="text-center py-8">
+        <a href="?page={{ posts.next_page_number }}{% if selected_scope %}&scope={{ selected_scope }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}"
+           class="text-[#0D4F2F] font-semibold text-sm hover:underline">
+          Load more posts
+        </a>
+      </div>
+    {% else %}
+      <p class="text-center text-[#6B7280] text-sm py-8">You're all caught up 🎉</p>
+    {% endif %}
+
+  {% else %}
+    <!-- Empty state -->
+    <div class="fazz-card">
+      <div class="fazz-empty-state">
+        <div class="fazz-empty-state__icon">
+          <i class="fas fa-compass"></i>
+        </div>
+        {% if selected_scope == 'following' %}
+          <p class="fazz-empty-state__title">Your feed is empty</p>
+          <p class="fazz-empty-state__body">Follow players, managers, and scouts to see their updates right here.</p>
+          <a href="{% url 'search_players' %}" class="fazz-btn-primary">Find People</a>
+        {% else %}
+          <p class="fazz-empty-state__title">No Posts Yet</p>
+          <p class="fazz-empty-state__body">The community is waiting to hear from you. Be the first to share an update!</p>
+          <a href="{% url 'create_post' %}" class="fazz-btn-primary">Share your first post</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
 </div>
+{% endblock %}
 
-<style>
-.custom-scrollbar::-webkit-scrollbar { width: 6px; }
-.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.custom-scrollbar::-webkit-scrollbar-thumb { background-color: #D1D5DB; border-radius: 10px; }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: #9CA3AF; }
-</style>
-
+{% block extra_js %}
 <script>
-    // Post menu dropdown toggle
-    function togglePostMenu(postId) {
-        const menu = document.getElementById(`postMenu_${postId}`);
-        const allMenus = document.querySelectorAll('[id^="postMenu_"]');
-
-        // Close all other menus first
-        allMenus.forEach(m => {
-            if (m.id !== `postMenu_${postId}`) {
-                m.classList.add('hidden');
-            }
-        });
-
-        // Toggle the clicked menu
-        menu.classList.toggle('hidden');
-    }
-
-    // Close menus when clicking outside
-    document.addEventListener('click', function(event) {
-        const isMenuButton = event.target.closest('[id^="postMenuBtn_"]');
-        const isMenu = event.target.closest('[id^="postMenu_"]');
-
-        if (!isMenuButton && !isMenu) {
-            document.querySelectorAll('[id^="postMenu_"]').forEach(menu => {
-                menu.classList.add('hidden');
-            });
-        }
+  // ---- Post menu dropdown ----
+  function togglePostMenu(postId) {
+    const menu = document.getElementById('postMenu_' + postId);
+    document.querySelectorAll('[id^="postMenu_"]').forEach(function (m) {
+      if (m.id !== 'postMenu_' + postId) m.classList.add('hidden');
     });
+    menu.classList.toggle('hidden');
+  }
 
-    function likePost(postId) {
-        fetch(`/posts/${postId}/like/`, {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': '{{ csrf_token }}',
-                'Content-Type': 'application/json',
-            },
-        })
-        .then(response => {
-            if (response.redirected || response.status === 403) {
-                window.location.href = '{% url "login" %}?next=' + window.location.pathname;
-                return null;
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (!data) return;
-            if (data.success) {
-                const likeIcon = document.getElementById(`likeIcon_${postId}`);
-                const likeCount = document.getElementById(`likeCount_${postId}`);
-                const likeBtn = document.getElementById(`likeBtn_${postId}`);
-                
-                if (data.liked) {
-                    likeIcon.classList.remove('far', 'text-gray-500');
-                    likeIcon.classList.add('fas', 'text-[#1E5631]', 'scale-125');
-                    likeCount.classList.add('text-[#1E5631]');
-                } else {
-                    likeIcon.classList.remove('fas', 'text-[#1E5631]', 'scale-125');
-                    likeIcon.classList.add('far');
-                    likeCount.classList.remove('text-[#1E5631]');
-                }
-                
-                likeCount.textContent = data.total_likes;
-                
-                setTimeout(() => likeIcon.classList.remove('scale-125'), 200);
-            }
-        })
-        .catch(error => console.error('Error:', error));
+  document.addEventListener('click', function (event) {
+    const isMenuButton = event.target.closest('[id^="postMenuBtn_"]');
+    const isMenu       = event.target.closest('[id^="postMenu_"]');
+    if (!isMenuButton && !isMenu) {
+      document.querySelectorAll('[id^="postMenu_"]').forEach(function (menu) {
+        menu.classList.add('hidden');
+      });
     }
+  });
 
-    function toggleComments(postId) {
-        const section = document.getElementById(`commentsSection_${postId}`);
-        if(section.classList.contains('hidden')){
-            section.classList.remove('hidden');
-            section.classList.add('animate-fade-in-down'); // if using modern tailwind
+  // ---- Like post ----
+  function likePost(postId) {
+    fetch('/posts/' + postId + '/like/', {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}',
+        'Content-Type': 'application/json',
+      },
+    })
+    .then(function (response) {
+      if (response.redirected || response.status === 403) {
+        window.location.href = '{% url "login" %}?next=' + window.location.pathname;
+        return null;
+      }
+      return response.json();
+    })
+    .then(function (data) {
+      if (!data) return;
+      if (data.success) {
+        const likeIcon  = document.getElementById('likeIcon_'  + postId);
+        const likeCount = document.getElementById('likeCount_' + postId);
+
+        if (data.liked) {
+          likeIcon.classList.remove('far', 'text-gray-500');
+          likeIcon.classList.add('fas', 'text-[#0D4F2F]', 'scale-125');
+          likeCount.classList.add('text-[#0D4F2F]');
         } else {
-            section.classList.add('hidden');
+          likeIcon.classList.remove('fas', 'text-[#0D4F2F]', 'scale-125');
+          likeIcon.classList.add('far');
+          likeCount.classList.remove('text-[#0D4F2F]');
         }
+
+        likeCount.textContent = data.total_likes;
+        setTimeout(function () { likeIcon.classList.remove('scale-125'); }, 200);
+      }
+    })
+    .catch(function (err) { console.error('likePost error:', err); });
+  }
+
+  // ---- Toggle comments ----
+  function toggleComments(postId) {
+    const section = document.getElementById('commentsSection_' + postId);
+    if (section.classList.contains('hidden')) {
+      section.classList.remove('hidden');
+    } else {
+      section.classList.add('hidden');
     }
+  }
 
-    function addComment(event, postId) {
-        event.preventDefault();
-        const input = document.getElementById(`commentInput_${postId}`);
-        const body = input.value.trim();
-        if (!body) return;
+  // ---- Add comment ----
+  function addComment(event, postId) {
+    event.preventDefault();
+    const input = document.getElementById('commentInput_' + postId);
+    const body  = input.value.trim();
+    if (!body) return;
 
-        const formData = new FormData();
-        formData.append('body', body);
+    const formData = new FormData();
+    formData.append('body', body);
 
-        fetch(`/posts/${postId}/comment/`, {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': '{{ csrf_token }}',
-            },
-            body: formData
-        })
-        .then(response => {
-            if (response.redirected || response.status === 403) {
-                window.location.href = '{% url "login" %}?next=' + window.location.pathname;
-                return null;
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (!data) return;
-            if (data.success) {
-                const list = document.getElementById(`commentsList_${postId}`);
-                const noComments = document.getElementById(`noComments_${postId}`);
-                if (noComments) noComments.classList.add('hidden');
+    fetch('/posts/' + postId + '/comment/', {
+      method: 'POST',
+      headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+      body: formData,
+    })
+    .then(function (response) {
+      if (response.redirected || response.status === 403) {
+        window.location.href = '{% url "login" %}?next=' + window.location.pathname;
+        return null;
+      }
+      return response.json();
+    })
+    .then(function (data) {
+      if (!data) return;
+      if (data.success) {
+        const list       = document.getElementById('commentsList_'  + postId);
+        const noComments = document.getElementById('noComments_'    + postId);
+        if (noComments) noComments.classList.add('hidden');
 
-                const c = data.comment;
-                const initial = c.username.charAt(0).toUpperCase();
-                const userUrl = `/user/${c.username}/`; // Ensure this is mapped correctly or replace dynamically
+        const c       = data.comment;
+        const initial = c.username.charAt(0).toUpperCase();
 
-                const deleteBtn = c.can_delete 
-                    ? `<button type="button" onclick="deleteComment(${c.id}, ${postId})" class="text-gray-300 hover:text-red-500 transition-colors"><i class="fas fa-times text-xs"></i></button>`
-                    : '';
+        const deleteBtn = c.can_delete
+          ? '<button type="button" onclick="deleteComment(' + c.id + ', ' + postId + ')" class="text-gray-300 hover:text-red-500 transition-colors"><i class="fas fa-times text-xs"></i></button>'
+          : '';
 
-                const commentHtml = `
-                    <div class="group flex items-start space-x-2" id="comment_${c.id}">
-                        <a href="javascript:void(0)" class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
-                            ${initial}
-                        </a>
-                        <div class="flex-1 bg-white border border-gray-200 rounded-2xl rounded-tl-sm px-3 py-2 shadow-sm text-sm">
-                            <div class="flex justify-between items-start">
-                                <a href="javascript:void(0)" class="font-bold text-gray-900 hover:underline">${c.username}</a>
-                                ${deleteBtn}
-                            </div>
-                            <div class="text-gray-800 mt-0.5 whitespace-pre-wrap">${c.body}</div>
-                        </div>
-                    </div>`;
-                    
-                list.insertAdjacentHTML('beforeend', commentHtml);
-                document.getElementById(`commentCount_${postId}`).textContent = data.total_comments;
-                input.value = '';
-                list.scrollTop = list.scrollHeight;
-            } else {
-                alert(data.error || 'Failed to add comment.');
-            }
-        })
-        .catch(error => console.error('Error:', error));
+        const commentHtml =
+          '<div class="group flex items-start space-x-2" id="comment_' + c.id + '">' +
+            '<span class="w-8 h-8 rounded-full bg-[#0D4F2F] flex items-center justify-center text-white font-bold text-xs flex-shrink-0">' +
+              initial +
+            '</span>' +
+            '<div class="flex-1 bg-white border border-[#E5E7EB] rounded-2xl rounded-tl-sm px-3 py-2 shadow-sm text-sm">' +
+              '<div class="flex justify-between items-start">' +
+                '<span class="font-bold text-[#111111]">' + c.username + '</span>' +
+                deleteBtn +
+              '</div>' +
+              '<div class="text-[#111111] mt-0.5 whitespace-pre-wrap">' + c.body + '</div>' +
+            '</div>' +
+          '</div>';
+
+        list.insertAdjacentHTML('beforeend', commentHtml);
+        document.getElementById('commentCount_' + postId).textContent = data.total_comments;
+        input.value = '';
+        list.scrollTop = list.scrollHeight;
+      } else {
+        alert(data.error || 'Failed to add comment.');
+      }
+    })
+    .catch(function (err) { console.error('addComment error:', err); });
+  }
+
+  // ---- Delete comment ----
+  function deleteComment(commentId, postId) {
+    if (!confirm('Delete this comment?')) return;
+
+    fetch('/comments/' + commentId + '/delete/', {
+      method: 'POST',
+      headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+    })
+    .then(function (response) { return response.json(); })
+    .then(function (data) {
+      if (data.success) {
+        const el = document.getElementById('comment_' + commentId);
+        if (el) el.remove();
+
+        const countEl = document.getElementById('commentCount_' + postId);
+        if (countEl) countEl.textContent = data.total_comments;
+
+        const list = document.getElementById('commentsList_' + postId);
+        if (list && list.children.length <= 1) {
+          const noComments = document.getElementById('noComments_' + postId);
+          if (noComments) noComments.classList.remove('hidden');
+        }
+      }
+    })
+    .catch(function (err) { console.error('deleteComment error:', err); });
+  }
+
+  // ---- Save post ----
+  function savePost(postId) {
+    fetch('/posts/' + postId + '/save/', {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}',
+        'Content-Type': 'application/json',
+      },
+    })
+    .then(function (response) {
+      if (response.redirected || response.status === 403) {
+        window.location.href = '{% url "login" %}?next=' + window.location.pathname;
+        return null;
+      }
+      return response.json();
+    })
+    .then(function (data) {
+      if (!data) return;
+      if (data.success) {
+        const saveIcon = document.getElementById('saveIcon_' + postId);
+        const saveBtn  = document.getElementById('saveBtn_'  + postId);
+
+        if (data.saved) {
+          saveIcon.classList.remove('far');
+          saveIcon.classList.add('fas', 'text-[#0D4F2F]');
+          if (saveBtn) saveBtn.classList.add('text-[#0D4F2F]');
+        } else {
+          saveIcon.classList.remove('fas', 'text-[#0D4F2F]');
+          saveIcon.classList.add('far');
+          if (saveBtn) saveBtn.classList.remove('text-[#0D4F2F]');
+        }
+      }
+    })
+    .catch(function (err) { console.error('savePost error:', err); });
+  }
+
+  // ---- Read more toggle ----
+  function toggleReadMore(postId) {
+    const textEl   = document.getElementById('postText_'   + postId);
+    const toggleEl = document.getElementById('readMore_'   + postId);
+    if (!textEl) return;
+
+    if (textEl.classList.contains('fazz-post-text')) {
+      textEl.classList.remove('fazz-post-text');
+      textEl.classList.add('fazz-post-text--expanded');
+      if (toggleEl) toggleEl.textContent = 'Show less';
+    } else {
+      textEl.classList.add('fazz-post-text');
+      textEl.classList.remove('fazz-post-text--expanded');
+      if (toggleEl) toggleEl.textContent = 'Read more';
     }
-
-    function deleteComment(commentId, postId) {
-        if (!confirm('Delete this comment?')) return;
-
-        fetch(`/comments/${commentId}/delete/`, {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': '{{ csrf_token }}',
-            },
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                const el = document.getElementById(`comment_${commentId}`);
-                if (el) el.remove();
-
-                const countEl = document.getElementById(`commentCount_${postId}`);
-                if (countEl) countEl.textContent = data.total_comments;
-
-                const list = document.getElementById(`commentsList_${postId}`);
-                if (list && list.children.length <= 1) {
-                    const noComments = document.getElementById(`noComments_${postId}`);
-                    if (noComments) noComments.classList.remove('hidden');
-                }
-            }
-        })
-        .catch(error => console.error('Error:', error));
-    }
-
-    function savePost(postId) {
-        fetch(`/posts/${postId}/save/`, {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': '{{ csrf_token }}',
-                'Content-Type': 'application/json',
-            },
-        })
-        .then(response => {
-            if (response.redirected || response.status === 403) {
-                window.location.href = '{% url "login" %}?next=' + window.location.pathname;
-                return null;
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (!data) return;
-            if (data.success) {
-                const saveIcon = document.getElementById(`saveIcon_${postId}`);
-                const saveBtn = document.getElementById(`saveBtn_${postId}`);
-
-                if (data.saved) {
-                    saveIcon.classList.remove('far');
-                    saveIcon.classList.add('fas', 'text-[#1E5631]');
-                    saveBtn.classList.add('text-[#1E5631]');
-                } else {
-                    saveIcon.classList.remove('fas', 'text-[#1E5631]');
-                    saveIcon.classList.add('far');
-                    saveBtn.classList.remove('text-[#1E5631]');
-                }
-            }
-        })
-        .catch(error => console.error('Error:', error));
-    }
+  }
 </script>
 {% endblock %}

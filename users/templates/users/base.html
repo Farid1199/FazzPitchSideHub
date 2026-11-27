@@ -2,45 +2,290 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fazz PitchSideHub</title>
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D4F2F">
+  <link rel="manifest" href="/manifest.json">
+  <title>{% block title %}Fazz PitchSide Hub{% endblock %}</title>
+
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <!-- Tailwind CSS v3 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary:    '#0D4F2F',
+            'primary-lt': '#1A6B42',
+            amber:      '#F5A623',
+            'green-lt': '#EDF7F1',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '8px',
+            lg:      '12px',
+            pill:    '9999px',
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- Fazz Design System -->
+  <link rel="stylesheet" href="{% static 'css/fazz.css' %}">
+
+  {% block extra_css %}{% endblock %}
 </head>
-<body>
 
-    <!-- Navbar -->
-    <nav class="navbar">
-        <a href="{% url 'dashboard' %}" class="navbar-brand">Fazz PitchSideHub</a>
-        <ul class="navbar-nav">
-            {% if user.is_authenticated %}
-                <li><span class="nav-link">Hello, {{ user.username }}</span></li>
-                <li><a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a></li>
-                <li>
-                    <form action="{% url 'logout' %}" method="post" style="display:inline;">
-                        {% csrf_token %}
-                        <button type="submit" class="nav-link" style="background:none; border:none; cursor:pointer;">Logout</button>
-                    </form>
-                </li>
-            {% else %}
-                <li><a href="{% url 'login' %}" class="nav-link">Login</a></li>
-                <li><a href="{% url 'signup' %}" class="nav-link">Sign Up</a></li>
-            {% endif %}
-        </ul>
-    </nav>
+<body class="bg-[#F5F5F3] font-sans text-[#111111] antialiased">
 
-    <!-- Main Content -->
-    <div class="container">
-        <div class="main-content">
-            {% block content %}
-            {% endblock %}
-        </div>
+  <!-- =====================================================
+       TOP NAV — desktop only (hidden on mobile)
+       ===================================================== -->
+  <nav class="fazz-nav-top">
+    <!-- Logo -->
+    <a href="{% url 'dashboard' %}" class="fazz-nav-top__logo">
+      <i class="fas fa-futbol text-[#0D4F2F]"></i>
+      Fazz
+    </a>
+
+    <!-- Centre links -->
+    <div class="fazz-nav-top__links">
+      <a href="{% url 'dashboard' %}"      class="fazz-nav-top__link"><i class="fas fa-house"></i> Feed</a>
+      <a href="{% url 'feeds' %}"          class="fazz-nav-top__link"><i class="fas fa-bullseye"></i> Trials</a>
+      <a href="{% url 'social_feed' %}"    class="fazz-nav-top__link"><i class="fas fa-newspaper"></i> News</a>
+      <a href="{% url 'search_players' %}" class="fazz-nav-top__link"><i class="fas fa-users"></i> Players</a>
     </div>
 
-    <!-- Footer -->
-    <footer>
-        <p>&copy; 2025 Fazz PitchSideHub. All rights reserved.</p>
-    </footer>
+    <!-- Right: notifications + avatar -->
+    <div class="fazz-nav-top__right">
+      {% if user.is_authenticated %}
+        <!-- Notification bell -->
+        <a href="{% url 'notifications' %}" class="fazz-notif-bell" title="Notifications" id="navNotifBell">
+          <i class="fas fa-bell"></i>
+          <span class="fazz-notif-badge hidden" id="navNotifCount">0</span>
+        </a>
+
+        <!-- Messages -->
+        <a href="{% url 'inbox' %}" class="fazz-notif-bell" title="Messages">
+          <i class="fas fa-envelope"></i>
+          <span class="fazz-notif-badge hidden" id="navMsgCount">0</span>
+        </a>
+
+        <!-- Profile avatar -->
+        <div class="relative" id="profileMenuWrapper">
+          <button onclick="document.getElementById('profileDropdown').classList.toggle('hidden')"
+                  class="flex items-center gap-2 rounded-full border border-[#E5E7EB] p-0.5 hover:border-[#0D4F2F] transition-colors focus:outline-none"
+                  aria-label="Profile menu">
+            {% if user.playerprofile.profile_picture %}
+              <img src="{{ user.playerprofile.profile_picture.url }}" alt="Profile" class="w-8 h-8 rounded-full object-cover">
+            {% elif user.clubprofile.club_badge %}
+              <img src="{{ user.clubprofile.club_badge.url }}" alt="Profile" class="w-8 h-8 rounded-full object-cover">
+            {% else %}
+              <span class="w-8 h-8 rounded-full bg-[#0D4F2F] text-white flex items-center justify-center font-bold text-sm">
+                {{ user.username|slice:":1"|upper }}
+              </span>
+            {% endif %}
+            <i class="fas fa-chevron-down text-xs text-[#6B7280] mr-1"></i>
+          </button>
+
+          <!-- Dropdown -->
+          <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-[#E5E7EB] py-1 z-50">
+            <div class="px-4 py-2 border-b border-[#E5E7EB]">
+              <p class="text-sm font-semibold text-[#111111] truncate">{{ user.get_full_name|default:user.username }}</p>
+              <p class="text-xs text-[#6B7280] truncate">@{{ user.username }}</p>
+            </div>
+            <a href="{% url 'player_profile' user.username %}" class="flex items-center gap-2 px-4 py-2.5 text-sm text-[#111111] hover:bg-[#EDF7F1] transition-colors">
+              <i class="fas fa-user w-4"></i> My Profile
+            </a>
+            <a href="{% url 'edit_profile' %}" class="flex items-center gap-2 px-4 py-2.5 text-sm text-[#111111] hover:bg-[#EDF7F1] transition-colors">
+              <i class="fas fa-gear w-4"></i> Settings
+            </a>
+            <div class="border-t border-[#E5E7EB] mt-1 pt-1">
+              <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="w-full text-left flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors">
+                  <i class="fas fa-arrow-right-from-bracket w-4"></i> Log out
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      {% else %}
+        <a href="{% url 'login' %}"  class="fazz-btn-ghost text-sm">Log in</a>
+        <a href="{% url 'signup' %}" class="fazz-btn-primary text-sm">Sign up</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- =====================================================
+       TOAST / MESSAGES
+       ===================================================== -->
+  <div class="fazz-toast-container" id="toastContainer">
+    {% for message in messages %}
+      {% if message.tags == 'success' %}
+        <div class="fazz-toast fazz-toast--success" role="alert">
+          <i class="fas fa-circle-check mt-0.5 flex-shrink-0"></i>
+          <span>{{ message }}</span>
+        </div>
+      {% elif message.tags == 'error' %}
+        <div class="fazz-toast fazz-toast--error" role="alert">
+          <i class="fas fa-circle-xmark mt-0.5 flex-shrink-0"></i>
+          <span>{{ message }}</span>
+        </div>
+      {% elif message.tags == 'warning' %}
+        <div class="fazz-toast fazz-toast--warning" role="alert">
+          <i class="fas fa-triangle-exclamation mt-0.5 flex-shrink-0"></i>
+          <span>{{ message }}</span>
+        </div>
+      {% else %}
+        <div class="fazz-toast fazz-toast--info" role="alert">
+          <i class="fas fa-circle-info mt-0.5 flex-shrink-0"></i>
+          <span>{{ message }}</span>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- =====================================================
+       MAIN CONTENT
+       ===================================================== -->
+  <main class="fazz-page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- =====================================================
+       BOTTOM NAV — mobile only
+       ===================================================== -->
+  <nav class="fazz-nav-bottom" aria-label="Mobile navigation">
+    <a href="{% url 'dashboard' %}"      class="fazz-tab" id="btab-home">
+      <i class="fas fa-house"></i>
+      <span>Home</span>
+    </a>
+    <a href="{% url 'feeds' %}"          class="fazz-tab" id="btab-trials">
+      <i class="fas fa-bullseye"></i>
+      <span>Trials</span>
+    </a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'create_post' %}"    class="fazz-tab-post" id="btab-post">
+      <span class="fazz-tab-post__icon"><i class="fas fa-plus"></i></span>
+      <span>Post</span>
+    </a>
+    {% else %}
+    <a href="{% url 'login' %}"          class="fazz-tab-post" id="btab-post">
+      <span class="fazz-tab-post__icon"><i class="fas fa-plus"></i></span>
+      <span>Post</span>
+    </a>
+    {% endif %}
+    <a href="{% url 'search_players' %}" class="fazz-tab" id="btab-discover">
+      <i class="fas fa-magnifying-glass"></i>
+      <span>Discover</span>
+    </a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'player_profile' user.username %}" class="fazz-tab" id="btab-profile">
+      <i class="fas fa-circle-user"></i>
+      <span>Profile</span>
+    </a>
+    {% else %}
+    <a href="{% url 'login' %}" class="fazz-tab" id="btab-profile">
+      <i class="fas fa-circle-user"></i>
+      <span>Profile</span>
+    </a>
+    {% endif %}
+  </nav>
+
+  <!-- =====================================================
+       BASE SCRIPTS
+       ===================================================== -->
+  <script>
+    // ----- Auto-dismiss toasts -----
+    (function () {
+      const toasts = document.querySelectorAll('.fazz-toast');
+      toasts.forEach(function (toast) {
+        setTimeout(function () {
+          toast.style.animation = 'fazz-toast-out 0.35s ease forwards';
+          setTimeout(function () { toast.remove(); }, 380);
+        }, 4000);
+      });
+    })();
+
+    // ----- Close profile dropdown on outside click -----
+    document.addEventListener('click', function (e) {
+      const wrapper = document.getElementById('profileMenuWrapper');
+      const dropdown = document.getElementById('profileDropdown');
+      if (wrapper && dropdown && !wrapper.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    // ----- Bottom nav active state -----
+    (function () {
+      const path = window.location.pathname;
+      const map = {
+        'btab-home':     ['/dashboard/', '/'],
+        'btab-trials':   ['/feeds/'],
+        'btab-post':     ['/posts/create/'],
+        'btab-discover': ['/search-players/'],
+        'btab-profile':  ['/player/', '/manager/', '/club/'],
+      };
+      Object.entries(map).forEach(function ([id, paths]) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const isActive = paths.some(function (p) { return path.startsWith(p); });
+        if (isActive) el.classList.add('fazz-tab-active');
+      });
+    })();
+
+    // ----- Live notification count -----
+    {% if user.is_authenticated %}
+    (function fetchCounts() {
+      fetch('/api/notification-count/')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data) return;
+          const badge = document.getElementById('navNotifCount');
+          if (badge) {
+            if (data.count > 0) {
+              badge.textContent = data.count > 99 ? '99+' : data.count;
+              badge.classList.remove('hidden');
+            } else {
+              badge.classList.add('hidden');
+            }
+          }
+        })
+        .catch(function () {});
+
+      fetch('/api/unread-count/')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data) return;
+          const badge = document.getElementById('navMsgCount');
+          if (badge) {
+            if (data.unread_count > 0) {
+              badge.textContent = data.unread_count > 99 ? '99+' : data.unread_count;
+              badge.classList.remove('hidden');
+            } else {
+              badge.classList.add('hidden');
+            }
+          }
+        })
+        .catch(function () {});
+    })();
+    {% endif %}
+  </script>
+
+  {% block extra_js %}{% endblock %}
 
 </body>
 </html>

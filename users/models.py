@@ -1064,6 +1064,10 @@ class Opportunity(NewsItem):
         blank=True,
         help_text='e.g. Step 3-4, Sunday League, County League'
     )
+    auto_expired = models.BooleanField(
+        default=False,
+        help_text='Set to True when automatically expired by the expire_opportunities management command.'
+    )
     class Meta:
         ordering = ['-published_date']
         verbose_name_plural = "Opportunities"

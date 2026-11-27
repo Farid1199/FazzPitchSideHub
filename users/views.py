@@ -1287,8 +1287,10 @@ def community_hub(request):
     page_number = request.GET.get('page', 1)
     
     # Fetch RSS Trials/Opportunities (Only from ClubSource, NOT user posts)
+    # Only show open (non-expired) opportunities
     opportunities = Opportunity.objects.filter(
-        source__isnull=False  # Only RSS content
+        source__isnull=False,  # Only RSS content
+        is_open=True,
     )
     if selected_level:
         opportunities = opportunities.filter(source__league_level=selected_level)
