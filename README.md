@@ -14,7 +14,7 @@ Open PowerShell in the project folder and run these commands:
 
 ```powershell
 cd C:\Users\Farid\FazzPitchSideHub
-\env\Scripts\Activate.ps1
+.\env\Scripts\Activate.ps1
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
@@ -33,7 +33,7 @@ Create a new one and install the packages again:
 ```powershell
 cd C:\Users\Farid\FazzPitchSideHub
 python -m venv env
-\env\Scripts\Activate.ps1
+.\env\Scripts\Activate.ps1
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
@@ -114,7 +114,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 Then activate the environment again:
 
 ```powershell
-\env\Scripts\Activate.ps1
+.\env\Scripts\Activate.ps1
 ```
 
 
